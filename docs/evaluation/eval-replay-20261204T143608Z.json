@@ -1,5 +1,5 @@
 {
-  "run_at": "20261204T142749Z",
+  "run_at": "20261204T143608Z",
   "planner_mode": "replay",
   "planner_label": "Replay fixture (not a live model)",
   "models_reported": [
@@ -11,13 +11,13 @@
   "rehearsed_passed": "9/9",
   "unseen_passed": "1/18",
   "latency_ms": {
-    "median": 0.1,
-    "p90": 5.6,
-    "max": 11.3
+    "median": 0.0,
+    "p90": 5.0,
+    "max": 6.2
   },
   "planner_latency_ms": {
-    "median": 0.1,
-    "p90": 0.1
+    "median": null,
+    "p90": null
   },
   "results": [
     {
@@ -27,8 +27,8 @@
       "status": "answered",
       "passed": true,
       "problems": [],
-      "total_ms": 11.3,
-      "planner_ms": 0.1,
+      "total_ms": 4.7,
+      "planner_ms": 0.0,
       "repaired": false,
       "sql": "SELECT d.dept_name, COUNT(*) AS employee_count\nFROM current_dept_emp cde\nJOIN departments d ON d.dept_no = cde.dept_no\nGROUP BY d.dept_name\nORDER BY employee_count DESC, d.dept_name",
       "rehearsed": true,
@@ -41,7 +41,7 @@
       "status": "answered",
       "passed": true,
       "problems": [],
-      "total_ms": 0.8,
+      "total_ms": 0.7,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": "SELECT d.dept_name, COUNT(*) AS employee_count\nFROM current_dept_emp cde\nJOIN departments d ON d.dept_no = cde.dept_no\nGROUP BY d.dept_name\nORDER BY employee_count DESC, d.dept_name",
@@ -55,7 +55,7 @@
       "status": "answered",
       "passed": true,
       "problems": [],
-      "total_ms": 0.8,
+      "total_ms": 0.7,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": "SELECT d.dept_name, COUNT(*) AS employee_count\nFROM current_dept_emp cde\nJOIN departments d ON d.dept_no = cde.dept_no\nGROUP BY d.dept_name\nORDER BY employee_count DESC, d.dept_name",
@@ -69,7 +69,7 @@
       "status": "answered",
       "passed": true,
       "problems": [],
-      "total_ms": 6.0,
+      "total_ms": 6.1,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": "SELECT d.dept_name, ROUND(AVG(cs.salary)::numeric, 2) AS avg_salary\nFROM current_dept_emp cde\nJOIN current_salaries cs ON cs.emp_no = cde.emp_no\nJOIN departments d ON d.dept_no = cde.dept_no\nGROUP BY d.dept_name\nORDER BY avg_salary DESC, d.dept_name",
@@ -83,7 +83,7 @@
       "status": "answered",
       "passed": true,
       "problems": [],
-      "total_ms": 5.2,
+      "total_ms": 5.0,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": "SELECT d.dept_name, ROUND(AVG(cs.salary)::numeric, 2) AS avg_salary\nFROM current_dept_emp cde\nJOIN current_salaries cs ON cs.emp_no = cde.emp_no\nJOIN departments d ON d.dept_no = cde.dept_no\nGROUP BY d.dept_name\nORDER BY avg_salary DESC, d.dept_name\nLIMIT 1",
@@ -97,7 +97,7 @@
       "status": "answered",
       "passed": true,
       "problems": [],
-      "total_ms": 7.0,
+      "total_ms": 6.2,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": "SELECT e.emp_no AS employee_id, e.first_name, e.last_name, d.dept_name AS department,\n       cs.salary AS current_annual_salary\nFROM current_dept_emp cde\nJOIN employees e ON e.emp_no = cde.emp_no\nJOIN current_salaries cs ON cs.emp_no = cde.emp_no\nJOIN departments d ON d.dept_no = cde.dept_no\nORDER BY cs.salary DESC, e.emp_no ASC\nLIMIT 5",
@@ -111,7 +111,7 @@
       "status": "answered",
       "passed": true,
       "problems": [],
-      "total_ms": 3.9,
+      "total_ms": 3.2,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": "SELECT EXTRACT(YEAR FROM hire_date)::int AS hire_year, COUNT(*) AS hires\nFROM employees\nWHERE hire_date BETWEEN $1::date AND $2::date\nGROUP BY 1\nORDER BY 1",
@@ -155,7 +155,7 @@
       "problems": [
         "status error != expected answered (Replay mode has no recorded plan for this exact question. Configure ANTHROPIC_API_KEY and T2RTD_PLANNER=anthropic for free-form questions.)"
       ],
-      "total_ms": 0.1,
+      "total_ms": 0.0,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": null,
@@ -219,7 +219,7 @@
       "problems": [
         "status error != expected answered (Replay mode has no recorded plan for this exact question. Configure ANTHROPIC_API_KEY and T2RTD_PLANNER=anthropic for free-form questions.)"
       ],
-      "total_ms": 0.1,
+      "total_ms": 0.0,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": null,
@@ -267,7 +267,7 @@
       "problems": [
         "status error != expected answered (Replay mode has no recorded plan for this exact question. Configure ANTHROPIC_API_KEY and T2RTD_PLANNER=anthropic for free-form questions.)"
       ],
-      "total_ms": 0.1,
+      "total_ms": 0.0,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": null,
@@ -347,7 +347,7 @@
       "problems": [
         "status error != expected refused (Replay mode has no recorded plan for this exact question. Configure ANTHROPIC_API_KEY and T2RTD_PLANNER=anthropic for free-form questions.)"
       ],
-      "total_ms": 0.1,
+      "total_ms": 0.0,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": null,
@@ -368,7 +368,7 @@
       "repaired": false,
       "sql": null,
       "rehearsed": false,
-      "notes": "presentation choice checked; pie over all 9 departments is valid"
+      "notes": "9 departments exceed the 8-slice pie limit: the model may pick pie (server falls back to a table with a warning) or another form; data is what is scored"
     },
     {
       "id": "chain1",
@@ -395,7 +395,7 @@
       "problems": [
         "status error != expected answered (Replay plan needs a previous result, but there is none.)"
       ],
-      "total_ms": 0.1,
+      "total_ms": 0.0,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": null,
@@ -411,7 +411,7 @@
       "problems": [
         "status error != expected answered (Replay mode has no recorded plan for this exact question. Configure ANTHROPIC_API_KEY and T2RTD_PLANNER=anthropic for free-form questions.)"
       ],
-      "total_ms": 0.0,
+      "total_ms": 0.1,
       "planner_ms": 0.0,
       "repaired": false,
       "sql": null,
@@ -425,8 +425,8 @@
       "status": "answered",
       "passed": true,
       "problems": [],
-      "total_ms": 5.6,
-      "planner_ms": 0.1,
+      "total_ms": 5.1,
+      "planner_ms": 0.0,
       "repaired": true,
       "sql": "SELECT d.dept_name, COUNT(*) AS employee_count\nFROM current_dept_emp cde\nJOIN departments d ON d.dept_no = cde.dept_no\nGROUP BY d.dept_name\nORDER BY employee_count DESC, d.dept_name",
       "rehearsed": false,

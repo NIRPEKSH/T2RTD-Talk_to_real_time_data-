@@ -137,8 +137,14 @@ def answer_summary(spec: PresentationSpec, columns: list[dict], rows: list[list]
     n = f"{len(rows)} row{'s' if len(rows) != 1 else ''}"
     if truncated:
         n = f"First {n} (result truncated)"
-    if spec.x_field in names and spec.y_fields and spec.y_fields[0] in names:
-        top = rows[0]
+    label_col = spec.x_field if spec.x_field in names else None
+    if label_col is None:
+        # Tables often have no x_field: label with the first text column(s) of the top row.
+        text_cols = [c["name"] for c in columns if c["type"] == "text"][:2]
+        label = " ".join(str(rows[0][names.index(c)]) for c in text_cols) if text_cols else None
+    else:
+        label = rows[0][names.index(label_col)]
+    if label is not None and spec.y_fields and spec.y_fields[0] in names:
         prefix = "$" if spec.value_format == "currency_usd" else ""
-        return f"{n}. First: {top[names.index(spec.x_field)]} ({prefix}{fmt(top[names.index(spec.y_fields[0])])})."
+        return f"{n}. First: {label} ({prefix}{fmt(rows[0][names.index(spec.y_fields[0])])})."
     return f"{n}."

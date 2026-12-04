@@ -11,10 +11,11 @@ from t2rtd.api import SUGGESTED_QUESTIONS
 
 @pytest.fixture(scope="module")
 def client():
-    os.environ["T2RTD_PLANNER"] = "replay"
-    os.environ["T2RTD_REDIS_URL"] = os.environ.get("T2RTD_TEST_REDIS_URL", "redis://localhost:6379/15")
     from t2rtd.config import get_settings
 
+    os.environ["T2RTD_PLANNER"] = "replay"
+    # Same Redis server as configured, but the isolated test DB 15.
+    os.environ["T2RTD_REDIS_URL"] = get_settings().redis_url.rsplit("/", 1)[0] + "/15"
     get_settings.cache_clear()
     from t2rtd.api import app
 
