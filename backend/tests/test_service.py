@@ -8,7 +8,7 @@ from t2rtd.api import SUGGESTED_QUESTIONS
 from t2rtd.executor import Executor
 from t2rtd.planner import PlannerError
 from t2rtd.schemas import AskRequest
-from t2rtd.session import ConversationBusy, SessionStore
+from t2rtd.session import ConversationBusy, ConversationNotFound, SessionStore
 
 from .conftest import FakePlanner, make_test_settings, query_plan
 
@@ -241,7 +241,7 @@ async def test_reset_deletes_state(make_service, store):
     await store.delete(cid)
     assert await store.turns(cid) == []
     assert await store.load_result(cid, r.result.result_id) is None
-    with pytest.raises(Exception):
+    with pytest.raises(ConversationNotFound):
         await store.get_meta(cid, "local-demo-user")
 
 
@@ -250,7 +250,7 @@ async def test_expiry(settings):
     cid = (await st.create("local-demo-user"))["conversation_id"]
     await st.get_meta(cid, "local-demo-user")
     await asyncio.sleep(1.3)
-    with pytest.raises(Exception):
+    with pytest.raises(ConversationNotFound):
         await st.get_meta(cid, "local-demo-user")
     await st.close()
 
