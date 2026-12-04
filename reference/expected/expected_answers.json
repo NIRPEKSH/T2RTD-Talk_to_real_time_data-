@@ -1,0 +1,160 @@
+{
+  "q1_headcount_by_department": [
+    {
+      "dept_name": "Development",
+      "employee_count": 867
+    },
+    {
+      "dept_name": "Production",
+      "employee_count": 704
+    },
+    {
+      "dept_name": "Sales",
+      "employee_count": 538
+    },
+    {
+      "dept_name": "Marketing",
+      "employee_count": 248
+    },
+    {
+      "dept_name": "Research",
+      "employee_count": 233
+    },
+    {
+      "dept_name": "Finance",
+      "employee_count": 229
+    },
+    {
+      "dept_name": "Quality Management",
+      "employee_count": 226
+    },
+    {
+      "dept_name": "Customer Service",
+      "employee_count": 220
+    },
+    {
+      "dept_name": "Human Resources",
+      "employee_count": 207
+    }
+  ],
+  "q4_avg_current_salary_by_department": [
+    {
+      "dept_name": "Sales",
+      "avg_salary": "100992.27"
+    },
+    {
+      "dept_name": "Marketing",
+      "avg_salary": "95711.51"
+    },
+    {
+      "dept_name": "Finance",
+      "avg_salary": "89410.75"
+    },
+    {
+      "dept_name": "Research",
+      "avg_salary": "81839.49"
+    },
+    {
+      "dept_name": "Development",
+      "avg_salary": "81219.95"
+    },
+    {
+      "dept_name": "Quality Management",
+      "avg_salary": "79106.87"
+    },
+    {
+      "dept_name": "Production",
+      "avg_salary": "76019.94"
+    },
+    {
+      "dept_name": "Human Resources",
+      "avg_salary": "75978.68"
+    },
+    {
+      "dept_name": "Customer Service",
+      "avg_salary": "72094.75"
+    }
+  ],
+  "q5_highest_avg_salary_department": [
+    {
+      "dept_name": "Sales",
+      "avg_salary": "100992.27"
+    }
+  ],
+  "q6_top5_current_salaries": [
+    {
+      "emp_no": 11642,
+      "first_name": "Greta",
+      "last_name": "Corrado",
+      "dept_name": "Sales",
+      "salary": 177006
+    },
+    {
+      "emp_no": 10340,
+      "first_name": "Dmitri",
+      "last_name": "Brightwell",
+      "dept_name": "Sales",
+      "salary": 171565
+    },
+    {
+      "emp_no": 12395,
+      "first_name": "Kenji",
+      "last_name": "Castell",
+      "dept_name": "Marketing",
+      "salary": 170199
+    },
+    {
+      "emp_no": 11930,
+      "first_name": "Vera",
+      "last_name": "Ulrich",
+      "dept_name": "Sales",
+      "salary": 164965
+    },
+    {
+      "emp_no": 12865,
+      "first_name": "Bram",
+      "last_name": "Kalnin",
+      "dept_name": "Sales",
+      "salary": 163618
+    }
+  ],
+  "q7_hires_per_year_1985_1990": [
+    {
+      "hire_year": 1985,
+      "hires": 282
+    },
+    {
+      "hire_year": 1986,
+      "hires": 263
+    },
+    {
+      "hire_year": 1987,
+      "hires": 256
+    },
+    {
+      "hire_year": 1988,
+      "hires": 246
+    },
+    {
+      "hire_year": 1989,
+      "hires": 288
+    },
+    {
+      "hire_year": 1990,
+      "hires": 278
+    }
+  ],
+  "facts": {
+    "employees_total": 4000,
+    "current_employees": 3472,
+    "salary_tie": {
+      "salary": 163618,
+      "emp_nos": [
+        12865,
+        13045
+      ]
+    },
+    "data_as_of": "2002-08-01",
+    "seed": 20261204
+  }
+}

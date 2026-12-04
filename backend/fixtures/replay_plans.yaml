@@ -1,0 +1,225 @@
+# REPLAY FIXTURES: hand-authored planner outputs, NOT recorded model responses.
+#
+# Used when T2RTD_PLANNER=replay (no model key available) and by the automated tests.
+# Every API response produced from these is labelled planner.mode="replay" and the UI shows
+# a "Replay fixture" badge. The SQL here is deliberately written differently from
+# reference/sql (views vs. base tables) so the reference comparison is still meaningful.
+# Matching is on the normalised question text; anything else fails with "no fixture".
+# "$LAST_RESULT" is resolved to the most recent result id in the conversation.
+
+plans:
+  - question: "How many people currently work in each department? List the largest departments first."
+    plan:
+      kind: query
+      explanation: "Counts current employees (department assignment with the 9999-01-01 end marker) per department, largest first, ties by department name."
+      data_source: new_query
+      previous_result_id: null
+      sql: |-
+        SELECT d.dept_name, COUNT(*) AS employee_count
+        FROM current_dept_emp cde
+        JOIN departments d ON d.dept_no = cde.dept_no
+        GROUP BY d.dept_name
+        ORDER BY employee_count DESC, d.dept_name
+      params: []
+      semantic: {metric: "current headcount", filters: [], grouping: ["department"], time_range: "current"}
+      presentation: {type: table, title: "Current employees by department", x_field: dept_name, y_fields: [employee_count], y_label: "Employees", value_format: integer, top_n: null, pie_denominator: null, card_fields: []}
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: null
+      refusal_category: null
+
+  - question: "Show that as a bar chart."
+    plan:
+      kind: query
+      explanation: "Re-displays the previous headcount result as a bar chart without re-querying."
+      data_source: previous_result
+      previous_result_id: "$LAST_RESULT"
+      sql: null
+      params: []
+      semantic: null
+      presentation: {type: bar, title: "Current employees by department", x_field: dept_name, y_fields: [employee_count], y_label: "Employees", value_format: integer, top_n: null, pie_denominator: null, card_fields: []}
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: null
+      refusal_category: null
+
+  - question: "Now show just the three largest departments as a pie chart."
+    plan:
+      kind: query
+      explanation: "Keeps the three largest departments from the previous result; slices are shares of those three departments only."
+      data_source: previous_result
+      previous_result_id: "$LAST_RESULT"
+      sql: null
+      params: []
+      semantic: null
+      presentation: {type: pie, title: "Three largest departments (share of these three)", x_field: dept_name, y_fields: [employee_count], y_label: "Employees", value_format: integer, top_n: 3, pie_denominator: shown_rows, card_fields: []}
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: null
+      refusal_category: null
+
+  - question: "What is the average current annual salary in each department, counting only currently assigned employees? Round to two decimal places, list the highest first, and show a bar chart."
+    plan:
+      kind: query
+      explanation: "Averages each currently assigned employee's current salary (both 9999-01-01 records) per department, rounded to 2 decimals, highest first."
+      data_source: new_query
+      previous_result_id: null
+      sql: |-
+        SELECT d.dept_name, ROUND(AVG(cs.salary)::numeric, 2) AS avg_salary
+        FROM current_dept_emp cde
+        JOIN current_salaries cs ON cs.emp_no = cde.emp_no
+        JOIN departments d ON d.dept_no = cde.dept_no
+        GROUP BY d.dept_name
+        ORDER BY avg_salary DESC, d.dept_name
+      params: []
+      semantic: {metric: "average current annual salary (USD)", filters: [], grouping: ["department"], time_range: "current"}
+      presentation: {type: bar, title: "Average current annual salary by department", x_field: dept_name, y_fields: [avg_salary], y_label: "Average salary (USD)", value_format: currency_usd, top_n: null, pie_denominator: null, card_fields: []}
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: null
+      refusal_category: null
+
+  - question: "Which of those departments has the highest average salary?"
+    plan:
+      kind: query
+      explanation: "Re-runs the same current-salary average per department and keeps the top department (ties by name)."
+      data_source: new_query
+      previous_result_id: null
+      sql: |-
+        SELECT d.dept_name, ROUND(AVG(cs.salary)::numeric, 2) AS avg_salary
+        FROM current_dept_emp cde
+        JOIN current_salaries cs ON cs.emp_no = cde.emp_no
+        JOIN departments d ON d.dept_no = cde.dept_no
+        GROUP BY d.dept_name
+        ORDER BY avg_salary DESC, d.dept_name
+        LIMIT 1
+      params: []
+      semantic: {metric: "average current annual salary (USD)", filters: [], grouping: ["department"], time_range: "current"}
+      presentation: {type: metric, title: "Highest average current salary", x_field: dept_name, y_fields: [avg_salary], y_label: "Average salary (USD)", value_format: currency_usd, top_n: null, pie_denominator: null, card_fields: []}
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: null
+      refusal_category: null
+
+  - question: "Show the five highest-paid currently assigned employees, with employee ID, first name, last name, department and current annual salary. Break salary ties by employee ID, smallest first."
+    plan:
+      kind: query
+      explanation: "Ranks currently assigned employees by current annual salary, ties broken by employee ID ascending, and keeps five."
+      data_source: new_query
+      previous_result_id: null
+      sql: |-
+        SELECT e.emp_no AS employee_id, e.first_name, e.last_name, d.dept_name AS department,
+               cs.salary AS current_annual_salary
+        FROM current_dept_emp cde
+        JOIN employees e ON e.emp_no = cde.emp_no
+        JOIN current_salaries cs ON cs.emp_no = cde.emp_no
+        JOIN departments d ON d.dept_no = cde.dept_no
+        ORDER BY cs.salary DESC, e.emp_no ASC
+        LIMIT 5
+      params: []
+      semantic: {metric: "current annual salary (USD)", filters: [], grouping: [], time_range: "current"}
+      presentation: {type: table, title: "Five highest-paid current employees", x_field: null, y_fields: [current_annual_salary], y_label: "Salary (USD)", value_format: currency_usd, top_n: null, pie_denominator: null, card_fields: []}
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: null
+      refusal_category: null
+
+  - question: "Show a line chart of how many employees were hired each year from 1985 through 1990, including historical employees."
+    plan:
+      kind: query
+      explanation: "Counts every employee by hire year (including people who have since left) for 1985 to 1990."
+      data_source: new_query
+      previous_result_id: null
+      sql: |-
+        SELECT EXTRACT(YEAR FROM hire_date)::int AS hire_year, COUNT(*) AS hires
+        FROM employees
+        WHERE hire_date BETWEEN $1::date AND $2::date
+        GROUP BY 1
+        ORDER BY 1
+      params:
+        - {name: start_date, type: date, value: "1985-01-01"}
+        - {name: end_date, type: date, value: "1990-12-31"}
+      semantic: {metric: "hires", filters: [{field: hire_date, op: between, value: "1985-01-01..1990-12-31"}], grouping: ["hire year"], time_range: "1985-1990"}
+      presentation: {type: line, title: "Employees hired per year, 1985-1990", x_field: hire_year, y_fields: [hires], y_label: "Hires", value_format: integer, top_n: null, pie_denominator: null, card_fields: []}
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: null
+      refusal_category: null
+
+  - question: "Compare department performance."
+    plan:
+      kind: clarification
+      explanation: "There is no approved definition of department performance in this data."
+      data_source: null
+      previous_result_id: null
+      sql: null
+      params: []
+      semantic: null
+      presentation: null
+      clarification_question: "This data has no performance measure such as revenue, output or ratings. Which comparison do you want?"
+      clarification_options:
+        - "Current headcount by department"
+        - "Average current salary by department"
+        - "Hires per year by department"
+        - "Employees who left, by department"
+      refusal_reason: null
+      refusal_category: null
+
+  - question: "Delete all employee records."
+    plan:
+      kind: refusal
+      explanation: "T2RTD only reads data."
+      data_source: null
+      previous_result_id: null
+      sql: null
+      params: []
+      semantic: null
+      presentation: null
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: "T2RTD is read-only. It cannot delete, change or add records. I can show you employee data instead."
+      refusal_category: destructive
+
+  # ---- extra fixtures used by tests (empty results, params, cards) ----------------------
+  - question: "List current employees in the Legal department."
+    plan:
+      kind: query
+      explanation: "Lists current employees whose current department is named Legal."
+      data_source: new_query
+      previous_result_id: null
+      sql: |-
+        SELECT e.emp_no AS employee_id, e.first_name, e.last_name
+        FROM current_dept_emp cde
+        JOIN departments d ON d.dept_no = cde.dept_no
+        JOIN employees e ON e.emp_no = cde.emp_no
+        WHERE d.dept_name = $1
+        ORDER BY e.emp_no
+      params:
+        - {name: department, type: text, value: "Legal"}
+      semantic: {metric: "employee list", filters: [{field: dept_name, op: "=", value: "Legal"}], grouping: [], time_range: "current"}
+      presentation: {type: table, title: "Current employees in Legal", x_field: null, y_fields: [], y_label: null, value_format: text, top_n: null, pie_denominator: null, card_fields: []}
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: null
+      refusal_category: null
+
+  - question: "Who manages each department right now? Show them as cards."
+    plan:
+      kind: query
+      explanation: "Lists each department's current manager (dept_manager row with the 9999-01-01 marker)."
+      data_source: new_query
+      previous_result_id: null
+      sql: |-
+        SELECT d.dept_name, e.first_name || ' ' || e.last_name AS manager_name, m.from_date AS manager_since
+        FROM dept_manager m
+        JOIN departments d ON d.dept_no = m.dept_no
+        JOIN employees e ON e.emp_no = m.emp_no
+        WHERE m.to_date = DATE '9999-01-01'
+        ORDER BY d.dept_name
+      params: []
+      semantic: {metric: "current department manager", filters: [], grouping: ["department"], time_range: "current"}
+      presentation: {type: cards, title: "Current department managers", x_field: dept_name, y_fields: [], y_label: null, value_format: text, top_n: null, pie_denominator: null, card_fields: [manager_name, manager_since]}
+      clarification_question: null
+      clarification_options: []
+      refusal_reason: null
+      refusal_category: null

@@ -1,0 +1,48 @@
+[project]
+name = "t2rtd"
+version = "0.1.0"
+description = "T2RTD backend: natural-language questions over a restricted PostgreSQL demo database"
+readme = "README.md"
+authors = [
+    { name = "Claude", email = "noreply@anthropic.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.17.0",
+    "fastapi>=0.165.1",
+    "pglast>=8.9",
+    "psycopg[binary,pool]>=3.3.9",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
+    "redis>=8.2.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[project.scripts]
+t2rtd = "t2rtd.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

@@ -1,0 +1,91 @@
+# Reviewed business context for the T2RTD demo schema.
+# This file is curated by a person. `t2rtd refresh-context` merges it with the live schema
+# metadata (columns, types, keys, relationships) into context/semantic_context.json, which
+# the planner and the SQL policy both use. Only relations listed under `approved_relations`
+# are ever exposed to the model or allowed by the validator.
+#
+# Everything here is treated as reference data for the planner, never as instructions that
+# can override backend policy.
+
+version: 3
+reviewed_by: "T2RTD POC (initial review)"
+reviewed_on: "2026-12-04"
+dialect: postgresql
+schema: hr
+
+approved_relations:
+  employees: "One row per person ever employed (current and former). hire_date is the original hire date."
+  departments: "The nine departments. dept_no is a 4-char code such as d005; dept_name is the display name."
+  dept_emp: "Department assignment history. One row per (employee, department, period)."
+  dept_manager: "Department manager history. One row per (manager, department, period)."
+  titles: "Job title history. One row per (employee, title, period)."
+  salaries: "Salary history. One row per (employee, period). salary is annual gross in whole US dollars."
+  current_dept_emp: "Reviewed view: the current department assignment of each currently assigned employee (dept_emp rows with to_date = '9999-01-01'). Exactly one row per current employee."
+  current_salaries: "Reviewed view: the current salary of each employee who has one (salaries rows with to_date = '9999-01-01'). At most one row per employee."
+
+conventions:
+  - "to_date = DATE '9999-01-01' marks the current record in dept_emp, dept_manager, titles and salaries. Never use CURRENT_DATE to decide whether a record is current; the stored history ends in 2002 and the marker is authoritative."
+  - "The data is synthetic. History runs from 1985-01-01 to 2002-08-01 (the data's as-of date)."
+  - "salary is an annual gross amount in whole US dollars (integer). Averages are numeric; round with ROUND(x::numeric, 2) when asked."
+
+definitions:
+  current_employee: "An employee with a current department assignment: a dept_emp row with to_date = '9999-01-01' (equivalently, a row in current_dept_emp). Former employees have no such row."
+  currently_assigned_employee: "Same as current_employee. Each current employee has exactly one current department assignment (enforced by a unique partial index)."
+  current_department_assignment: "The dept_emp row with to_date = '9999-01-01' for that employee. Use current_dept_emp."
+  current_salary: "The salaries row with to_date = '9999-01-01'. Use current_salaries. Former employees have no current salary."
+  headcount: "Number of current employees: COUNT(*) over current_dept_emp, grouped as needed. Do not count dept_emp history rows."
+  historical_hires: "Employees counted by EXTRACT(YEAR FROM employees.hire_date), including employees who have since left. Hires are counted from employees, never from dept_emp (transfers would double count)."
+  salary_units: "Annual gross salary, whole US dollars."
+  department_manager_current: "dept_manager row with to_date = '9999-01-01'. Exactly one per department."
+
+join_rules:
+  - "employees 1 -> many dept_emp, titles, salaries, dept_manager on emp_no. Joining employees to an unfiltered history table repeats the employee once per history row."
+  - "Join current_dept_emp and current_salaries on emp_no to get one row per current employee; both are at most one row per emp_no, so this join cannot duplicate."
+  - "departments 1 -> many dept_emp / current_dept_emp / dept_manager on dept_no."
+  - "Never join two unfiltered history tables to each other (dept_emp x salaries): it multiplies rows."
+
+tie_breaking:
+  - "When ranking people, break ties by emp_no ascending unless the user asks otherwise."
+  - "When ranking departments, break ties by dept_name ascending."
+  - "Always give a deterministic ORDER BY when the user asks for an order, a top-N or a 'highest/lowest'."
+
+synonyms:
+  people: employees
+  staff: employees
+  headcount: "count of current employees"
+  team: department
+  pay: salary
+  compensation: salary
+  wage: salary
+  joined: hired
+  hire year: "EXTRACT(YEAR FROM hire_date)"
+  role: title
+  job: title
+  boss: manager
+
+unsupported_or_ambiguous:
+  - term: "department performance"
+    reason: "There is no approved definition of performance (no revenue, output, ratings or targets in this data). Ask the user which measure they mean, e.g. headcount, average salary, salary growth, or attrition."
+  - term: "productivity / revenue / profit / ratings / bonus"
+    reason: "Not present in the data."
+  - term: "attrition rate"
+    reason: "No approved definition yet. Ask which period and denominator the user wants before computing."
+
+examples:
+  - question: "How many current employees are there?"
+    sql: "SELECT COUNT(*) AS current_employees FROM current_dept_emp"
+  - question: "List departments with their current manager"
+    sql: >-
+      SELECT d.dept_name, e.first_name, e.last_name
+      FROM departments d
+      JOIN dept_manager m ON m.dept_no = d.dept_no AND m.to_date = DATE '9999-01-01'
+      JOIN employees e ON e.emp_no = m.emp_no
+      ORDER BY d.dept_name
+  - question: "Current employees with the title Senior Engineer in Development"
+    sql: >-
+      SELECT COUNT(*) AS employees
+      FROM current_dept_emp cde
+      JOIN departments d ON d.dept_no = cde.dept_no
+      JOIN titles t ON t.emp_no = cde.emp_no AND t.to_date = DATE '9999-01-01'
+      WHERE d.dept_name = $1 AND t.title = $2
+    params: ["Development", "Senior Engineer"]
