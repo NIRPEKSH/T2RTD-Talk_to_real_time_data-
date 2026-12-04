@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from t2rtd.planner.models import PresentationSpec
 
-MAX_PIE_SLICES = 12
+MAX_PIE_SLICES = 8  # matches the 8-hue categorical palette
 MAX_CARDS = 24
 MAX_CATEGORIES = 60
 

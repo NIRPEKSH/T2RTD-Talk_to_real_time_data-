@@ -57,7 +57,7 @@ rules below. Use LIMIT for top-N. Results are capped at 200 rows.
 # Presentation
 Pick the presentation the user asked for, otherwise the clearest one:
 - table: lists and multi-column records. bar: comparing categories. line: values over an \
-ordered x (e.g. years). pie: parts of a whole, only non-negative values, at most 12 slices; \
+ordered x (e.g. years). pie: parts of a whole, only non-negative values, at most 8 slices; \
 set pie_denominator ("shown_rows" when the slices are a subset such as a top 3, so shares are \
 within the shown slices). metric: a single headline value from a one-row result. cards: a \
 few records shown as cards with card_fields.
