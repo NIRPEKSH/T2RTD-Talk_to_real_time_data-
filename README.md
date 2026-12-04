@@ -25,7 +25,7 @@ Chat UI (React) ──► Python API (FastAPI) ──► Planner: one structured
 
 | Area | State |
 |---|---|
-| Backend (schema, seed, reader role, context, validator, executor, repair, sessions, API) | Done, 103 automated tests passing against real Postgres + Redis |
+| Backend (schema, seed, reader role, context, validator, executor, repair, sessions, API) | Done, 111 automated tests passing against real Postgres + Redis (incl. an offline contract test of the Anthropic adapter) |
 | Frontend (chat, tables, bar/line/pie, metric and card layouts, SQL details, recovery) | Done, 21 browser checks passing (Playwright, real API, replay planner) |
 | Nine-question demo + labelled repair fixture | Works end to end in **replay mode** |
 | **Live model validation** | **Not run yet.** No `ANTHROPIC_API_KEY` was available in the build environment. The adapter is implemented and type-checked but has not made a real call. Run `make eval` with a key to produce the first live report. |
@@ -44,7 +44,7 @@ cp .env.example .env            # add ANTHROPIC_API_KEY, or set T2RTD_PLANNER=re
 make install                    # uv sync + npm ci
 make infra-up                   # Postgres on 127.0.0.1:55432, Redis on 127.0.0.1:56379
 make db-setup                   # schema, deterministic seed, reader role, semantic context
-make test                       # 103 backend tests (no model key needed)
+make test                       # 111 backend tests (no model key needed)
 make api                        # terminal 1: http://127.0.0.1:8000
 make web                        # terminal 2: http://127.0.0.1:5173
 ```

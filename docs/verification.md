@@ -9,11 +9,11 @@ earlier n8n/Flowise POCs and are **not** results for this code.
 
 | Check | Result | How to reproduce |
 |---|---|---|
-| Backend automated tests | **103 passed** (57 policy, 11 reference, 29 service, 6 HTTP) | `make test` |
+| Backend automated tests | **111 passed** (57 policy, 11 reference, 29 service, 6 HTTP, 8 adapter contract) | `make test` |
 | Browser walkthrough (real API + web, replay planner) | **21 checks passed**, 0 console errors | `make e2e` |
 | Deterministic end-to-end evaluation, replay mode | **10/27** (rehearsed 9/9; repair fixture 1/1; the 17 unseen variants fail by design with `planner_no_fixture`) | `make eval` with `T2RTD_PLANNER=replay` |
 | **Live model evaluation** | **Not run.** No `ANTHROPIC_API_KEY` in the build environment | `make eval` with a key |
-| Live provider call | **Not verified.** The adapter is implemented against the current SDK (`anthropic` 2.17) but has never made a real request | first live `make eval` |
+| Live provider call | **Not verified.** The adapter is built on the current SDK (`anthropic` 2.17); an offline contract test checks the request it builds (model, strict JSON schema, adaptive thinking, effort, fallbacks, prompt caching) and its error handling through a mocked transport, but it has never reached the real API | first live `make eval` |
 | Docker Compose infra | **Not run** (no Docker daemon in the build environment); the same Postgres 16 / Redis 7 versions were run natively | `make infra-up` |
 
 ## What the backend tests prove (`backend/tests/`)
