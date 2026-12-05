@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "T2RTD backend: natural-language questions over a restricted PostgreSQL demo database"
 readme = "README.md"
 authors = [
-    { name = "Claude", email = "noreply@anthropic.com" }
+    { name = "Nirpeksh Tomar" }
 ]
 requires-python = ">=3.12"
 dependencies = [

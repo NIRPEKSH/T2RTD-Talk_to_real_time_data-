@@ -3,7 +3,7 @@
 // screenshots to docs/screenshots/. Usage:  node e2e/demo-flow.cjs [--base http://127.0.0.1:5173]
 //
 // Needs Playwright with Chromium: `npm i -D playwright && npx playwright install chromium`
-// (in the Claude cloud container it is preinstalled).
+// (it may already be installed in CI images).
 const { chromium } = require('playwright')
 const path = require('path')
 const fs = require('fs')
